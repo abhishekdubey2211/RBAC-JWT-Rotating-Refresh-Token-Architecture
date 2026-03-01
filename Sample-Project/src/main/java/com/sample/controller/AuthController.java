@@ -1,6 +1,8 @@
 package com.sample.controller;
 import jakarta.servlet.http.*;
 import lombok.RequiredArgsConstructor;
+
+import java.io.IOException;
 import java.time.Duration;
 import java.util.Date;
 import java.util.List;
@@ -13,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import com.sample.exceptions.JwtAuthenticationException;
 import com.sample.exceptions.RefreshTokenSecurityException;
+import com.sample.model.dto.CaptchaResponse;
 import com.sample.model.dto.LoginRequest;
 import com.sample.model.dto.RefreshErrorCodes;
 import com.sample.model.dto.TokenResponse;
@@ -22,6 +25,7 @@ import com.sample.model.entity.UserSession;
 import com.sample.security.CustomUserDetails;
 import com.sample.security.JwtService;
 import com.sample.service.UserService;
+import com.sample.service.impl.CaptchaService;
 import com.sample.service.impl.RefreshTokenService;
 
 import io.jsonwebtoken.Claims;
@@ -45,6 +49,18 @@ public class AuthController {
 	@Value("${security.jwt.refresh-window}")
 	private long refreshWindow;
 
+	private final CaptchaService captchaService;
+
+	@PostMapping("/captcha")
+	public ResponseEntity<CaptchaResponse> captcha() throws IOException {
+	    return ResponseEntity.ok(captchaService.generateCaptcha(false));
+	}
+
+	@PostMapping("/captcha/dotted")
+	public ResponseEntity<CaptchaResponse> dottedCaptcha() throws IOException {
+	    return ResponseEntity.ok(captchaService.generateCaptcha(true));
+	}
+	
 	@PostMapping("/login")
 	public ResponseEntity<?> login(@RequestBody LoginRequest request, HttpServletRequest httpRequest,
 			HttpServletResponse httpResponse) {
